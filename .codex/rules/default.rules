@@ -1,0 +1,98 @@
+# Project permissions rules for automatic allow/prompt checks.
+prefix_rule(
+    pattern = ["py", "tools/hooks/auto_commit_index_html.py"],
+    decision = "allow",
+    justification = "allow only the Stop hook wrapper on Windows outside the sandbox",
+)
+
+prefix_rule(
+    pattern = ["python3", "tools/hooks/auto_commit_index_html.py"],
+    decision = "allow",
+    justification = "allow only the Stop hook wrapper on macOS/Linux outside the sandbox",
+)
+
+prefix_rule(
+    pattern = ["py"],
+    decision = "forbidden",
+    justification = "standalone py execution is not trusted by default",
+)
+
+prefix_rule(
+    pattern = ["python3"],
+    decision = "prompt",
+    justification = "standalone python3 execution is not auto-trusted",
+)
+
+prefix_rule(
+    pattern = ["git", "add", "."],
+    decision = "forbidden",
+    justification = "broad git add is blocked for hook safety",
+)
+
+prefix_rule(
+    pattern = ["git", "add", "-A"],
+    decision = "forbidden",
+    justification = "broad git add is blocked for hook safety",
+)
+
+prefix_rule(
+    pattern = ["Get-ChildItem"],
+    decision = "allow",
+    justification = "project structure inspection",
+)
+
+prefix_rule(
+    pattern = ["Get-Content"],
+    decision = "allow",
+    justification = "read files for analysis",
+)
+
+prefix_rule(
+    pattern = ["git", ["status", "diff"]],
+    decision = "allow",
+    justification = "check git state and diffs",
+)
+
+prefix_rule(
+    pattern = ["pnpm", ["typecheck", "test"]],
+    decision = "allow",
+    justification = "run basic validation commands",
+)
+
+# Ask before running broader scripts.
+prefix_rule(
+    pattern = [["pnpm", "npm"], "run"],
+    decision = "prompt",
+    justification = "script execution may have wider impact",
+)
+
+prefix_rule(
+    pattern = ["git", ["add", "commit", "merge", "rebase"]],
+    decision = "prompt",
+    justification = "state-changing git actions need confirmation",
+)
+
+prefix_rule(
+    pattern = [["Set-Content", "Add-Content", "Move-Item", "Copy-Item"]],
+    decision = "prompt",
+    justification = "file writes and moves need confirmation",
+)
+
+# Keep delete, overwrite, and secret access blocked by default.
+prefix_rule(
+    pattern = [["rm", "del", "Remove-Item", "rmdir"]],
+    decision = "forbidden",
+    justification = "destructive delete commands are blocked",
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "remote push is blocked",
+)
+
+prefix_rule(
+    pattern = [["Get-Content", "Set-Content"], [".env", ".env.local", ".env.production"]],
+    decision = "forbidden",
+    justification = "env files are blocked",
+)
