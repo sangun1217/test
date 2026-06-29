@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash C:/project_name/codex_practice0/.claude/statusline-command.sh"
+  }
+}
